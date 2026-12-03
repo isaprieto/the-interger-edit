@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive branch-and-bound walkthrough for a two-variable integer program.">
+  <title>The Integer Edit</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./solver.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <nav aria-label="Sections">
+      <a href="#formulation">Formulation</a>
+      <a href="#relaxation">LP Relaxation</a>
+      <a href="#search">Branch-and-Bound</a>
+      <a href="#solution">Solution</a>
+    </nav>
+    <h1>The Integer Edit</h1>
+    <p>A branch-and-bound study in integer optimization</p>
+  </header>
+  <main>
+    <section id="formulation" aria-labelledby="formulation-title">
+      <h2 id="formulation-title">Problem Formulation</h2>
+      <div class="columns">
+        <p>Find the nonnegative whole-number values of <var>x₁</var> and <var>x₂</var> that give the highest objective value while satisfying both constraints.</p>
+        <div class="equations">
+          <div>Maximize <var>Z</var> = 8<var>x₁</var> + 11<var>x₂</var></div>
+          <div>5<var>x₁</var> + 7<var>x₂</var> ≤ 40</div>
+          <div>4<var>x₁</var> + 2<var>x₂</var> ≤ 24</div>
+          <div><var>x₁</var>, <var>x₂</var> ∈ ℤ<sub>≥ 0</sub></div>
+        </div>
+      </div>
+    </section>
+    <section id="relaxation" aria-labelledby="relaxation-title">
+      <h2 id="relaxation-title">LP Relaxation</h2>
+      <p>Allow fractional values and evaluate the objective at each vertex of the feasible region. The largest value gives an upper bound on the integer optimum.</p>
+      <dl class="figures result-grid">
+        <div><dt>Root LP maximizer</dt><dd id="root-point"></dd></div>
+        <div><dt>Root upper bound</dt><dd id="root-bound"></dd></div>
+      </dl>
+    </section>
+    <section id="search" aria-labelledby="search-title">
+      <h2 id="search-title">Branch-and-Bound</h2>
+      <p>Explore depth first, visiting the lower branch first. At a fractional solution, split on the first fractional variable using its floor and ceiling. Select a node to see its relaxation. Scroll the tree horizontally on narrow screens.</p>
+      <p id="step-instructions">Click <strong>Step</strong> to explore one node at a time. The tree and graph update together.</p>
+      <div class="controls">
+        <button id="step" type="button" aria-describedby="step-instructions">Step</button>
+        <button id="run" type="button">Run to end</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <p id="progress" role="status" aria-atomic="true"></p>
+      <div class="tree-and-graph">
+        <div id="tree" role="region" aria-label="Search tree" tabindex="0"></div>
+        <figure id="node-graph">
+          <p id="plot-heading" aria-live="polite"></p>
+          <canvas id="plot" width="640" height="540" role="img" aria-describedby="plot-caption"></canvas>
+          <figcaption id="plot-caption">
+            <span class="olive">━ 5x₁ + 7x₂ = 40</span>
+            <span class="taupe">━ 4x₁ + 2x₂ = 24</span>
+            <span id="lp-key" class="burgundy">● LP maximum</span>
+            <span id="branch-key" class="burgundy" hidden></span>
+            <span>• Feasible integer points</span>
+            <span id="integer-key" class="olive" hidden>◉ Best integer point</span>
+          </figcaption>
+          <button id="show-root" type="button" hidden>Show root relaxation</button>
+        </figure>
+      </div>
+      <div class="search-layout">
+        <div>
+          <aside id="detail" aria-label="Selected node details" aria-live="polite"></aside>
+          <section class="node-relaxation" aria-labelledby="lp-node">
+            <h3 id="lp-node"></h3>
+            <dl class="figures" id="lp-details" aria-labelledby="lp-node">
+              <dt>LP maximizer</dt><dd id="lp-point"></dd>
+              <dt>Upper bound</dt><dd id="lp-bound"></dd>
+              <dt>Feasible vertices</dt><dd id="vertices"></dd>
+              <dt>Branching constraints</dt><dd id="lp-branches"></dd>
+            </dl>
+          </section>
+        </div>
+        <section class="decision-log" aria-labelledby="log-title">
+          <h3 id="log-title">Decision Log</h3>
+          <p id="log-empty">Take a step to record the first decision.</p>
+          <ol id="log" tabindex="0" aria-label="Decisions in exploration order" hidden></ol>
+        </section>
+      </div>
+    </section>
+    <section id="solution" aria-labelledby="solution-title">
+      <h2 id="solution-title">Optimal Solution</h2>
+      <p id="result">Step through the search or run it to the end to certify the optimum.</p>
+      <dl class="figures result-grid" id="result-data" hidden>
+        <div><dt>Integer maximizer</dt><dd id="best-point"></dd></div>
+        <div><dt>Objective value</dt><dd id="best-value"></dd></div>
+        <div><dt>Nodes explored</dt><dd id="final-count"></dd></div>
+      </dl>
+      <p id="proof" hidden></p>
+    </section>
+  </main>
+</body>
+</html>
